@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Каталог-Архів | Закарпатський краєзнавчий музей</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ================================================
+     ШАПКА САЙТУ
+     ================================================ -->
+<header class="header">
+    <div class="header-content">
+        <div class="header-icon">🏛️</div>
+        <div class="header-text">
+            <h1>Закарпатський краєзнавчий музей</h1>
+            <p>Електронний каталог-архів музейних експонатів</p>
+        </div>
+        <div class="header-badge" id="totalBadge">
+            <span id="totalCount">—</span>
+            <small>експонатів</small>
+        </div>
+
+        <!-- Інформація про користувача + кнопка виходу -->
+        <div class="user-panel" id="userPanel">
+            <div class="user-info">
+                <span class="user-name" id="userFullName">...</span>
+                <span class="user-role-badge" id="userRoleBadge">...</span>
+            </div>
+            <a href="/logout" class="btn-logout" title="Вийти з системи">
+                🚪 Вийти
+            </a>
+        </div>
+    </div>
+</header>
+
+<!-- ================================================
+     СТАТИСТИКА
+     ================================================ -->
+<div class="stats-section">
+    <div class="stats-container" id="statsContainer">
+        <div class="stat-card">
+            <div class="stat-icon">📦</div>
+            <div class="stat-info">
+                <div class="stat-value" id="statTotal">—</div>
+                <div class="stat-label">Всього експонатів</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">🏷️</div>
+            <div class="stat-info">
+                <div class="stat-value" id="statCategories">—</div>
+                <div class="stat-label">Категорій</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">⏳</div>
+            <div class="stat-info">
+                <div class="stat-value" id="statOldest">—</div>
+                <div class="stat-label">Найстаріший</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">✨</div>
+            <div class="stat-info">
+                <div class="stat-value" id="statNewest">—</div>
+                <div class="stat-label">Найновіший</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================
+     ОСНОВНИЙ КОНТЕНТ
+     ================================================ -->
+<main class="main">
+    <div class="container">
+
+        <!-- ── ПАНЕЛЬ УПРАВЛІННЯ ── -->
+        <div class="controls-panel">
+
+            <!-- Пошук -->
+            <div class="controls-block">
+                <h3 class="controls-title">🔍 Пошук</h3>
+                <div class="search-grid">
+                    <div class="input-group">
+                        <label for="searchName">За назвою</label>
+                        <input type="text" id="searchName" placeholder="Введіть назву..." autocomplete="off">
+                    </div>
+                    <div class="input-group">
+                        <label for="searchCategory">За категорією</label>
+                        <input type="text" id="searchCategory" placeholder="Напр.: Зброя, Книга..." autocomplete="off">
+                    </div>
+                    <div class="input-group">
+                        <label for="searchYear">За роком</label>
+                        <input type="number" id="searchYear" placeholder="Напр.: 1581" min="0" max="2100">
+                    </div>
+                    <div class="input-group">
+                        <label for="searchAuthor">За автором</label>
+                        <input type="text" id="searchAuthor" placeholder="Введіть автора..." autocomplete="off">
+                    </div>
+                </div>
+                <div class="controls-actions">
+                    <button class="btn btn-primary" onclick="performSearch()">🔍 Знайти</button>
+                    <button class="btn btn-ghost" onclick="clearSearch()">✕ Очистити</button>
+                </div>
+            </div>
+
+            <!-- Сортування та додавання -->
+            <div class="controls-block controls-block-right">
+                <h3 class="controls-title">↕️ Сортування</h3>
+                <div class="sort-buttons">
+                    <button class="btn btn-sort active" id="sort-default" onclick="sortBy('default')">За ID</button>
+                    <button class="btn btn-sort" id="sort-year" onclick="sortBy('year')">📅 За роком</button>
+                    <button class="btn btn-sort" id="sort-name" onclick="sortBy('name')">🔤 За назвою</button>
+                    <button class="btn btn-sort" id="sort-category" onclick="sortBy('category')">🏷️ За категорією</button>
+                </div>
+
+                <!-- admin-only: кнопка прихована для ROLE_VIEWER через JS -->
+                <div class="add-block admin-only">
+                    <button class="btn btn-add" onclick="openAddModal()">
+                        ➕ Додати експонат
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── РЯДОК РЕЗУЛЬТАТІВ ── -->
+        <div class="results-bar">
+            <span id="resultsInfo" class="results-info">Завантаження...</span>
+            <div class="category-pills" id="categoryPills"></div>
+        </div>
+
+        <!-- ── СІТКА ЕКСПОНАТІВ ── -->
+        <div class="exhibits-grid" id="exhibitsGrid">
+            <div class="loading">
+                <div class="loading-spinner">⏳</div>
+                <p>Завантажую експонати...</p>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<!-- ================================================
+     МОДАЛЬНЕ ВІКНО: ДЕТАЛІ ЕКСПОНАТУ
+     ================================================ -->
+<div class="modal-overlay" id="detailModal" onclick="closeModalOnOverlay(event, 'detailModal')">
+    <div class="modal">
+        <div class="modal-header">
+            <h2 id="detailTitle">Деталі</h2>
+            <button class="modal-close" onclick="closeModal('detailModal')" title="Закрити">✕</button>
+        </div>
+        <div class="modal-body" id="detailBody">
+            <!-- Заповнюється через JavaScript -->
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-edit admin-only" id="detailEditBtn" onclick="">✏️ Редагувати</button>
+            <button class="btn btn-ghost" onclick="closeModal('detailModal')">Закрити</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================
+     МОДАЛЬНЕ ВІКНО: ФОРМА ДОДАВАННЯ / РЕДАГУВАННЯ
+     ================================================ -->
+<div class="modal-overlay" id="formModal" onclick="closeModalOnOverlay(event, 'formModal')">
+    <div class="modal modal-large">
+        <div class="modal-header">
+            <h2 id="formTitle">Додати експонат</h2>
+            <button class="modal-close" onclick="closeModal('formModal')" title="Закрити">✕</button>
+        </div>
+        <div class="modal-body">
+            <form id="exhibitForm" onsubmit="return false">
+                <div class="form-grid">
+
+                    <!-- Назва -->
+                    <div class="form-group form-group-full">
+                        <label for="formName">Назва <span class="required">*</span></label>
+                        <input type="text" id="formName" required
+                               placeholder="Введіть назву експонату">
+                    </div>
+
+                    <!-- Рік -->
+                    <div class="form-group">
+                        <label for="formYear">Рік <span class="required">*</span></label>
+                        <input type="number" id="formYear" required
+                               placeholder="Напр.: 1581" min="0" max="2100">
+                    </div>
+
+                    <!-- Категорія -->
+                    <div class="form-group">
+                        <label for="formCategory">Категорія</label>
+                        <input type="text" id="formCategory"
+                               placeholder="Напр.: Зброя, Книга/Стародрук...">
+                    </div>
+
+                    <!-- Автор -->
+                    <div class="form-group">
+                        <label for="formAuthor">Автор / Майстер</label>
+                        <input type="text" id="formAuthor"
+                               placeholder="Ім'я автора або 'Невідомий'">
+                    </div>
+
+                    <!-- Матеріал -->
+                    <div class="form-group">
+                        <label for="formMaterial">Матеріал</label>
+                        <input type="text" id="formMaterial"
+                               placeholder="Напр.: Дерево, папір, метал...">
+                    </div>
+
+                    <!-- Розміри -->
+                    <div class="form-group">
+                        <label for="formDimensions">Розміри</label>
+                        <input type="text" id="formDimensions"
+                               placeholder="Напр.: 30 × 20 × 10 см">
+                    </div>
+
+                    <!-- Стан -->
+                    <div class="form-group">
+                        <label for="formCondition">Стан збереження</label>
+                        <select id="formCondition">
+                            <option value="">— Оберіть стан —</option>
+                            <option value="Відмінний">Відмінний</option>
+                            <option value="Добрий">Добрий</option>
+                            <option value="Задовільний">Задовільний</option>
+                            <option value="Поганий">Поганий</option>
+                            <option value="Фрагментарний">Фрагментарний</option>
+                            <option value="Реставрований">Реставрований</option>
+                        </select>
+                    </div>
+
+                    <!-- Місце походження -->
+                    <div class="form-group">
+                        <label for="formOrigin">Місце походження</label>
+                        <input type="text" id="formOrigin"
+                               placeholder="Місто, регіон, країна...">
+                    </div>
+
+                    <!-- Фото URL -->
+                    <div class="form-group form-group-full">
+                        <label for="formPhotoUrl">Посилання на фото (URL)</label>
+                        <input type="url" id="formPhotoUrl"
+                               placeholder="https://example.com/photo.jpg">
+                        <small>Вставте пряме посилання на зображення</small>
+                    </div>
+
+                    <!-- Опис -->
+                    <div class="form-group form-group-full">
+                        <label for="formDescription">Опис</label>
+                        <textarea id="formDescription" rows="5"
+                                  placeholder="Детальний опис експонату..."></textarea>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" onclick="closeModal('formModal')">Скасувати</button>
+            <button class="btn btn-primary" onclick="saveExhibit()">💾 Зберегти</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================
+     TOAST-СПОВІЩЕННЯ (з'являється внизу справа)
+     ================================================ -->
+<div class="toast" id="toast"></div>
+
+<!-- JavaScript -->
+<script src="script.js"></script>
+</body>
+</html>

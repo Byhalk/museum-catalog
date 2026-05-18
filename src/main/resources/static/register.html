@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Реєстрація | Закарпатський краєзнавчий музей</title>
+    <style>
+        :root {
+            --primary: #1a3c5e;
+            --accent:  #c8973a;
+            --danger:  #c0392b;
+            --success: #27ae60;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a3c5e 0%, #2d5f8c 60%, #1a3c5e 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            width: 100%;
+            max-width: 460px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .card-header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .card-header .icon { font-size: 2.8rem; margin-bottom: 10px; }
+
+        .card-header h1 {
+            font-size: 1.1rem;
+            color: var(--primary);
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+
+        .card-header p { font-size: 0.82rem; color: #6c7a89; }
+
+        .divider {
+            height: 2px;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            border-radius: 2px;
+            margin-bottom: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 5px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px 13px;
+            border: 1.5px solid #d0d9e6;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            color: #2c3e50;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+            background: #fafbfc;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26, 60, 94, 0.12);
+            background: white;
+        }
+
+        input.error { border-color: var(--danger); }
+        input.ok    { border-color: var(--success); }
+
+        .hint {
+            font-size: 0.74rem;
+            color: #95a5a6;
+            margin-top: 4px;
+        }
+
+        .btn-register {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, var(--accent), #e8b94f);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-register:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(200, 151, 58, 0.45);
+        }
+
+        .btn-register:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .alert {
+            padding: 11px 14px;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            margin-bottom: 18px;
+            text-align: center;
+            display: none;
+        }
+
+        .alert-error   { background: #fdecea; color: var(--danger); border: 1px solid #f5c6c2; }
+        .alert-success { background: #d4edda; color: var(--success); border: 1px solid #c3e6cb; }
+
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.84rem;
+            color: #6c7a89;
+        }
+
+        .login-link a {
+            color: var(--primary);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .login-link a:hover { text-decoration: underline; }
+
+        .role-info {
+            background: #f0f4f8;
+            border-radius: 8px;
+            padding: 12px 14px;
+            font-size: 0.78rem;
+            color: #4a5568;
+            margin-top: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .role-info .ri-icon { font-size: 1.3rem; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+
+    <div class="card-header">
+        <div class="icon">📝</div>
+        <h1>Реєстрація в системі</h1>
+        <p>Закарпатський краєзнавчий музей</p>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Повідомлення -->
+    <div id="alertBox" class="alert"></div>
+
+    <!-- Форма реєстрації -->
+    <form id="registerForm">
+
+        <div class="form-group">
+            <label for="fullName">👤 Повне ім'я</label>
+            <input type="text" id="fullName" placeholder="Напр.: Валерій Петренко"
+                   required autocomplete="name">
+        </div>
+
+        <div class="form-group">
+            <label for="email">📧 Email адреса</label>
+            <input type="email" id="email" placeholder="Напр.: Valera@gmail.com"
+                   required autocomplete="email">
+            <div class="hint">Буде використовуватись як логін для входу</div>
+        </div>
+
+        <div class="form-group">
+            <label for="password">🔒 Пароль</label>
+            <input type="password" id="password" placeholder="Мінімум 6 символів"
+                   required autocomplete="new-password">
+        </div>
+
+        <div class="form-group">
+            <label for="confirmPassword">🔒 Підтвердження пароля</label>
+            <input type="password" id="confirmPassword" placeholder="Повтори пароль"
+                   required autocomplete="new-password">
+        </div>
+
+        <button type="submit" class="btn-register" id="submitBtn">
+            ✅ Зареєструватися
+        </button>
+
+    </form>
+
+    <!-- Інформація про роль -->
+    <div class="role-info">
+        <span class="ri-icon">ℹ️</span>
+        <span>Після реєстрації ти отримаєш роль <strong>Переглядача</strong> — зможеш переглядати всі експонати.</span>
+    </div>
+
+    <div class="login-link">
+        Вже маєш акаунт? <a href="/login.html">Увійти</a>
+    </div>
+
+</div>
+
+<script>
+const форма = document.getElementById('registerForm');
+const кнопка = document.getElementById('submitBtn');
+const alertBox = document.getElementById('alertBox');
+
+function показатиПовідомлення(текст, тип) {
+    alertBox.textContent = тип === 'success' ? '✅ ' + текст : '❌ ' + текст;
+    alertBox.className = 'alert alert-' + тип;
+    alertBox.style.display = 'block';
+    alertBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// Перевірка що паролі співпадають в реальному часі
+document.getElementById('confirmPassword').addEventListener('input', function () {
+    const пароль = document.getElementById('password').value;
+    if (this.value && this.value !== пароль) {
+        this.classList.add('error');
+        this.classList.remove('ok');
+    } else if (this.value === пароль) {
+        this.classList.remove('error');
+        this.classList.add('ok');
+    }
+});
+
+форма.addEventListener('submit', async function (e) {
+    e.preventDefault();
+
+    const fullName       = document.getElementById('fullName').value.trim();
+    const email          = document.getElementById('email').value.trim();
+    const password       = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+
+    // Клієнтська валідація
+    if (password !== confirmPassword) {
+        показатиПовідомлення('Паролі не співпадають!', 'error');
+        return;
+    }
+
+    if (password.length < 6) {
+        показатиПовідомлення('Пароль має бути не менше 6 символів', 'error');
+        return;
+    }
+
+    // Відправляємо запит на сервер
+    кнопка.disabled = true;
+    кнопка.textContent = '⏳ Реєструємо...';
+
+    try {
+        const відповідь = await fetch('/api/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ fullName, email, password, confirmPassword })
+        });
+
+        const результат = await відповідь.json();
+
+        if (результат.success) {
+            // Успіх — ховаємо форму, показуємо повідомлення
+            форма.style.display = 'none';
+            показатиПовідомлення(
+                `Ласкаво просимо, ${fullName}! Тепер увійди зі своєю поштою: ${email}`,
+                'success'
+            );
+
+            // Через 3 секунди перенаправляємо на логін
+            setTimeout(() => {
+                window.location.href = '/login.html';
+            }, 3000);
+
+        } else {
+            показатиПовідомлення(результат.message, 'error');
+            кнопка.disabled = false;
+            кнопка.textContent = '✅ Зареєструватися';
+        }
+
+    } catch (err) {
+        показатиПовідомлення('Помилка з\'єднання з сервером', 'error');
+        кнопка.disabled = false;
+        кнопка.textContent = '✅ Зареєструватися';
+    }
+});
+</script>
+
+</body>
+</html>

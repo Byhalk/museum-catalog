@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вхід | Закарпатський краєзнавчий музей</title>
+    <style>
+        :root {
+            --primary: #1a3c5e;
+            --accent:  #c8973a;
+            --danger:  #c0392b;
+            --success: #27ae60;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a3c5e 0%, #2d5f8c 60%, #1a3c5e 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .login-icon { font-size: 3rem; margin-bottom: 12px; }
+
+        .login-header h1 {
+            font-size: 1.1rem;
+            color: var(--primary);
+            font-weight: 700;
+            line-height: 1.3;
+            margin-bottom: 4px;
+        }
+
+        .login-header p {
+            font-size: 0.82rem;
+            color: #6c7a89;
+        }
+
+        .divider {
+            height: 2px;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            border-radius: 2px;
+            margin-bottom: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 6px;
+        }
+
+        input {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid #d0d9e6;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            font-family: inherit;
+            color: #2c3e50;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26, 60, 94, 0.12);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, var(--primary), #2d5f8c);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: all 0.2s;
+            letter-spacing: 0.3px;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(26, 60, 94, 0.4);
+        }
+
+        .btn-login:active { transform: scale(0.98); }
+
+        /* Повідомлення про помилку */
+        .alert {
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            margin-bottom: 18px;
+            text-align: center;
+        }
+
+        .alert-error {
+            background: #fdecea;
+            color: var(--danger);
+            border: 1px solid #f5c6c2;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: var(--success);
+            border: 1px solid #c3e6cb;
+        }
+
+        /* Підказки для логінів */
+        .hints {
+            margin-top: 24px;
+            padding: 14px;
+            background: #f0f4f8;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            color: #4a5568;
+        }
+
+        .hints strong {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--primary);
+            font-size: 0.8rem;
+        }
+
+        .hint-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .hint-row:last-child { border-bottom: none; }
+
+        .role-badge {
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        .badge-admin { background: var(--primary); color: white; }
+        .badge-viewer { background: #e2e8f0; color: #4a5568; }
+    </style>
+</head>
+<body>
+
+<div class="login-card">
+
+    <div class="login-header">
+        <div class="login-icon">🏛️</div>
+        <h1>Закарпатський краєзнавчий музей</h1>
+        <p>Каталог-Архів музейних експонатів</p>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Повідомлення про помилку входу -->
+    <div id="alertBox" style="display:none"></div>
+
+    <!-- Форма входу -->
+    <!-- action="/login" — стандартний URL Spring Security -->
+    <form action="/login" method="post">
+
+        <div class="form-group">
+            <label for="username">👤 Логін</label>
+            <input type="text" id="username" name="username"
+                   placeholder="Введіть логін" required autofocus>
+        </div>
+
+        <div class="form-group">
+            <label for="password">🔒 Пароль</label>
+            <input type="password" id="password" name="password"
+                   placeholder="Введіть пароль" required>
+        </div>
+
+        <button type="submit" class="btn-login">🚪 Увійти</button>
+
+    </form>
+
+    <!-- Посилання на реєстрацію -->
+    <div style="text-align:center; margin-top:18px; font-size:0.84rem; color:#6c7a89;">
+        Немає акаунту?
+        <a href="/register.html" style="color:#1a3c5e; font-weight:700; text-decoration:none;">
+            Зареєструватися
+        </a>
+    </div>
+
+    <!-- Підказки для тестування -->
+    <div class="hints">
+        <strong>💡 Тестові акаунти:</strong>
+        <div class="hint-row">
+            <span><b>admin</b> / admin123</span>
+            <span class="role-badge badge-admin">АДМІН</span>
+        </div>
+        <div class="hint-row">
+            <span><b>viewer</b> / viewer123</span>
+            <span class="role-badge badge-viewer">ГЛЯДАЧ</span>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // Перевіряємо параметри URL для показу повідомлень
+    const params = new URLSearchParams(window.location.search);
+    const alertBox = document.getElementById('alertBox');
+
+    if (params.has('error')) {
+        alertBox.className = 'alert alert-error';
+        alertBox.textContent = '❌ Невірний логін або пароль. Спробуй ще раз.';
+        alertBox.style.display = 'block';
+    }
+
+    if (params.has('logout')) {
+        alertBox.className = 'alert alert-success';
+        alertBox.textContent = '✅ Ти успішно вийшов із системи.';
+        alertBox.style.display = 'block';
+    }
+</script>
+
+</body>
+</html>

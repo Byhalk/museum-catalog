@@ -1,0 +1,21 @@
+target/
+*.class
+*.jar
+*.war
+*.ear
+.idea/
+*.iml
+*.iws
+.classpath
+.project
+.settings/
+*.log
+application-local.properties
+HELP.md
+mvnw
+mvnw.cmd
+.mvn/
+
+# Diagram and report files (optional - remove if you want them in repo)
+ДІАГРАМА_*.html
+ЛІСТИНГ_КОДУ.txt
